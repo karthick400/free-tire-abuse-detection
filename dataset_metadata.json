@@ -1,0 +1,145 @@
+{
+  "random_seed": 42,
+  "generated_on": "2026-12-03 04:59:17",
+  "observation_window": [
+    "2026-01-01 00:00:00",
+    "2026-11-30 23:59:59"
+  ],
+  "free_tier_quota_units": 100,
+  "rows_per_csv": {
+    "accounts": 7000,
+    "users": 5722,
+    "devices": 8539,
+    "networks": 7304,
+    "account_activity": 236172,
+    "relationships": 29162,
+    "ground_truth": 7000
+  },
+  "label_distribution": {
+    "genuine": 5600,
+    "abusive": 1400
+  },
+  "validation": {
+    "n_accounts": 7000,
+    "label_counts": {
+      "genuine": 5600,
+      "abusive": 1400
+    },
+    "n_users": 5722,
+    "n_devices": 8539,
+    "n_networks": 7304,
+    "n_events": 236172,
+    "n_relationships": 29162,
+    "missing_pct": {
+      "accounts": {
+        "email_pattern_score": 1.0,
+        "signup_source": 3.0,
+        "language": 2.0,
+        "timezone": 3.0
+      },
+      "users": {
+        "primary_device_id": 4.0
+      },
+      "devices": {
+        "browser_version": 4.01,
+        "screen_resolution": 3.0,
+        "language": 2.0,
+        "cookie_id": 2.49,
+        "device_fingerprint": 1.0
+      },
+      "networks": {
+        "ip_address": 1.0,
+        "subnet_id": 1.51,
+        "isp_category": 3.0,
+        "country": 2.0,
+        "vpn_proxy_flag": 2.0
+      },
+      "account_activity": {
+        "device_id": 1.46,
+        "network_id": 2.43,
+        "session_duration_seconds": 3.88,
+        "feature_used": 48.96,
+        "quota_remaining": 1.94,
+        "login_success": 76.79,
+        "event_source": 0.97
+      },
+      "relationships": {},
+      "ground_truth": {
+        "abuse_group_id": 92.97
+      }
+    },
+    "duplicate_pk": {
+      "accounts": 0,
+      "users": 0,
+      "devices": 0,
+      "networks": 0,
+      "account_activity": 0,
+      "relationships": 0,
+      "ground_truth": 0
+    },
+    "invalid_fk": {
+      "activity.account_id -> accounts": 0,
+      "activity.device_id -> devices": 0,
+      "activity.network_id -> networks": 0,
+      "ground_truth.account_id -> accounts": 0,
+      "accounts missing from ground_truth": 0,
+      "ground_truth.true_user_id -> users": 0,
+      "relationships.source(account) -> 7000 rows": 0,
+      "relationships.target(account) -> 7000 rows": 0,
+      "relationships.source(device) -> 8539 rows": 0,
+      "relationships.target(device) -> 8539 rows": 0,
+      "relationships.source(network) -> 7304 rows": 0,
+      "relationships.target(network) -> 7304 rows": 0
+    },
+    "chronology": {
+      "events_before_signup": 0,
+      "logout_before_session_start": 0,
+      "events_after_window_end": 0,
+      "quota_remaining_negative": 0
+    },
+    "accounts_sharing_device": 1543,
+    "accounts_sharing_network": 4466,
+    "sharing_rate_by_label": {
+      "shares_device": {
+        "abusive": 0.584,
+        "genuine": 0.13
+      },
+      "shares_network": {
+        "abusive": 0.784,
+        "genuine": 0.601
+      }
+    }
+  },
+  "simulation_assumptions": [
+    "Targets: 5,600 genuine (80%) and 1,400 abusive (20%) accounts - simulation targets, NOT real-world prevalence.",
+    "Genuine users own 1 account (94%) or 2 (6%, personal + work); abusive users own 2-6 accounts.",
+    "Genuine contexts: solo home, household (2-4 users share one network), hostel/campus, office, mobile-only.",
+    "Abusers follow one of three styles (obvious 40%, mixed 30%, stealth 30%) with per-user random reuse probabilities.",
+    "~22% of abusive users belong to coordinated groups (2-4 users) that sometimes share one infrastructure network.",
+    "Abusers create the next account after the previous account's free quota is (mostly) exhausted; gaps range from minutes to days.",
+    "IPs come from 100.64.0.0/10 (reserved shared address space); emails/names are Faker output, no real people.",
+    "~20% of device fingerprints have no per-device entropy, so different devices with common configs collide.",
+    "~30% of abusers use shared hostel/office/public networks; genuine users also use VPN exits and shared lab devices.",
+    "relationships.csv holds only observed account-device, account-network and device-network links aggregated from the event log; no account-account or ownership edges."
+  ],
+  "missing_value_strategy": {
+    "accounts": "signup_source 3%, language 2%, timezone 3%, email_pattern_score 1% (random MCAR)",
+    "devices": "browser_version 4%, screen_resolution 3%, cookie_id 2.5%, language 2%, device_fingerprint 1%",
+    "networks": "isp_category 3%, country 2%, subnet_id 1.5%, ip_address 1%, vpn_proxy_flag 2%",
+    "account_activity": "non-signup events only: device_id 1.5%, network_id 2.5%, session_duration_seconds 4%, quota_remaining 2%, event_source 1%",
+    "users": "primary_device_id 4%",
+    "never_masked": "primary keys, foreign keys (except event device/network as above), timestamps, true_label, ground_truth.csv"
+  },
+  "leakage_notes": [
+    "~0.4% of activity rows are duplicated log lines (new event_id, same content); de-duplicate on (account_id, event_timestamp, session_id, event_type) before summing quota_consumed, otherwise ~35 accounts exceed 100 units.",
+    "Never use true_label, ground_truth.csv, users.csv, true_user_id or abuse_group_id as model features.",
+    "account_status and subscription_plan are mildly label-correlated outcome-style columns; consider excluding them.",
+    "Split train/test by true_user_id (grouped) or by time to avoid leakage between linked accounts."
+  ],
+  "known_limitations": [
+    "Synthetic: models trained here learn this generator's rules; results do NOT prove real-world detection performance.",
+    "Behaviour is simplified (single quota type, no payments, no content features, no referral edges).",
+    "Missingness is random (MCAR); real logs usually have structured missingness.",
+    "Abuse prevalence of 20% and the abuser style mix are assumptions, not measured values."
+  ]
+}

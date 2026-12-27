@@ -1,0 +1,24 @@
+# Python virtual environments
+/freetier/
+/.venv/
+/venv/
+/env/
+
+# Python cache and compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local environment and editor settings
+.env
+.env.*
+!.env.example
+.vscode/
+
+# Generated datasets (retain metadata and documentation)
+/data/processed/*.csv
+/data/synthetic/*.csv
+
+# Common OS files
+.DS_Store
+Thumbs.db
